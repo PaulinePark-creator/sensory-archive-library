@@ -42,8 +42,12 @@ html:not(.on-claude) .only-claude{display:none!important}
 .sw-word{font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif;font-weight:400;letter-spacing:-.045em}
 .sw-word .ini{font-family:"Allura",cursive;font-weight:400;font-size:1.32em;letter-spacing:0;line-height:0;margin-right:.02em;position:relative;top:.04em}
 .sw-word.cjk{letter-spacing:-.03em}
-.acr .wd .ini{font-size:1.45em}
+.col-name .ini{font-size:1.4em;margin-right:.0em;top:.08em}
+.grp h4{font-weight:400!important;font-size:30px!important;align-items:baseline}
+.grp h4 .gno{font-style:normal;color:#a3a39d;font-size:.7em}
+.road a b{font-weight:400!important;font-size:30px!important;line-height:1.15!important;margin-top:4px}
 .hcopy h1.sw-word .ini{font-size:1.18em;margin-right:.01em;top:.06em}
+.hcopy h1.sw-word .ini.big{font-size:1.5em;top:.1em;margin-right:-.02em}
 .ctag{display:inline-flex;align-items:center;gap:6px;padding:.45em .8em;border-radius:8px;background:var(--cc);color:var(--ci);letter-spacing:.14em;font-weight:600}
 </style>
 </head>
@@ -161,7 +165,7 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
     <div class="dots"></div>
     <div id="hcards"></div>
     <div class="hcopy">
-      <h1 class="sw-word" aria-label="Sensory Archive"><span aria-hidden="true"><span class="ini">S</span>ensory<br><span class="ini">A</span>rchive</span></h1>
+      <h1 class="sw-word" aria-label="Sensory Archive"><span aria-hidden="true"><span class="ini big">S</span>ensory<br><span class="ini">A</span>rchive</span></h1>
       <p>자연의 순간에 담긴 감각언어를 발견하세요</p>
       <div class="go"><a class="pillgo" href="#capture"><span>오늘 본 빛의 이름이 궁금하다면</span><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a></div>
     </div>
@@ -244,9 +248,9 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
 .lib-chips button.on{background:#1c1c1a;color:#fff}.lib-chips button.on i{background:#e2483d}
 .lib-chips button[data-open] i{background:#e2483d}
 .lib-title{position:absolute;left:clamp(16px,3.4vw,48px);bottom:clamp(64px,9vh,96px);z-index:3;pointer-events:none}
-.lib-title h2{margin:0;font:500 clamp(56px,7.6vw,116px)/.9 var(--disp);letter-spacing:-.045em;color:#111}
+.lib-title h2{margin:0;font:400 clamp(56px,7.6vw,116px)/.95 var(--disp);letter-spacing:-.045em;color:#111}
 .lib-title h2 #lib-no{color:#a3a39d;font-variant-numeric:tabular-nums}
-.lib-title p{margin:12px 0 0;font-size:14px;color:#55554f;display:flex;align-items:center;gap:8px}
+.lib-title p{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--cc,#55554f);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .lib-title p svg{width:14px;height:14px;animation:nudge 1.6s var(--ease-out) infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 .lib-bar{position:absolute;left:clamp(16px,3.4vw,48px);right:clamp(16px,3.4vw,48px);bottom:clamp(22px,3.4vh,36px);z-index:3;display:flex;gap:4px}
@@ -260,7 +264,7 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
 .road a{display:flex;flex-direction:column;gap:6px;padding:14px 14px 16px;border-radius:14px;background:linear-gradient(160deg,var(--t1),var(--t2));color:#1c1c1a;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);min-height:118px;position:relative}
 .road a small{font:500 11px/1 var(--disp);opacity:.6;font-variant-numeric:tabular-nums}
 .road a b{font:600 19px/1.1 var(--disp);letter-spacing:-.02em}
-.road a span{margin-top:auto;font-size:12px;color:#4a4a46}
+.road a>span{margin-top:auto;font-size:12px;color:#4a4a46}
 .road a .st{position:absolute;right:12px;top:12px;white-space:nowrap;font:500 10px/1 var(--disp);padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.7)}
 .road a[data-s=open] .st{background:#1c1c1a;color:#fff}
 .road a[data-s=next] .st{background:#e2483d;color:#fff}

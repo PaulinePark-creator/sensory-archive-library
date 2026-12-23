@@ -79,9 +79,12 @@ const isLat = w => !['ja', 'ko'].includes(w.lang);
 // 표본 단어 표기: 로마자 단어는 첫 글자를 필기체로, 한·중·일 단어는 그로테스크 그대로
 function wordHTML(w) {
   const t = String(w.original || '');
-  if (!isLat(w)) return `<span class="sw-word cjk" lang="${w.lang}" style="font-family:${FONT(w.lang)}">${esc(t)}</span>`;
-  const ch = [...t];
-  return `<span class="sw-word" lang="${w.lang}"><span class="ini">${esc(ch[0])}</span>${esc(ch.slice(1).join(''))}</span>`;
+  return isLat(w) ? `<span class="sw-word" lang="${w.lang}">${esc(t)}</span>` : `<span class="sw-word cjk" lang="${w.lang}" style="font-family:${FONT(w.lang)}">${esc(t)}</span>`;
+}
+// 컬렉션 이름: 첫 글자 필기체 + 얇은 그로테스크 (참고: London 표지)
+function colHTML(name) {
+  const ch = [...String(name)];
+  return `<span class="sw-word col-name"><span class="ini">${esc(ch[0])}</span>${esc(ch.slice(1).join(''))}</span>`;
 }
 const colorVars = c => `--cc:${c.color};--ci:${c.ink}`;
 const COL = id => COLLECTIONS.find(c => c.id === id) || COLLECTIONS[0];
@@ -180,8 +183,8 @@ function buildLibrary() {
   rcs = $$('#ring .rc');
   let start = 0;
   $('#lib-bar').insertAdjacentHTML('beforeend', COLLECTIONS.map(c => { const b = `<button data-c="${c.id}" data-i="${start}" style="--n:${c.list.length}">${c.no} ${esc(c.name)}</button>`; c.start = start; start += c.list.length; return b; }).join(''));
-  $('#road').innerHTML = COLLECTIONS.map(c => `<a href="#lg-${c.id}" data-s="${c.status}" style="--t1:${c.tint[0]};--t2:${c.tint[1]}"><small>${c.no}</small><b>${esc(c.name)}</b><span>${esc(c.ko)} · 단어 ${c.list.length}개</span><em class="st">${c.status === 'open' ? 'Open' : c.status === 'next' ? 'Next' : 'Coming'}</em></a>`).join('');
-  $('#lib-groups').innerHTML = COLLECTIONS.map(c => `<div class="grp" id="lg-${c.id}"><h4>${c.no} ${esc(c.name)} <small>${c.status === 'open' ? '열림 · 표본 ' + pool().length + '장' : '표본 준비 중'}</small></h4><div class="ws">${c.list.map(w => { const sp = w.upcoming ? [] : specsOf(w.id); return acr(w, sp.length ? img(sp[0].id) : '', {def: true}); }).join('')}</div></div>`).join('');
+  $('#road').innerHTML = COLLECTIONS.map(c => `<a href="#lg-${c.id}" data-s="${c.status}" style="--t1:${c.tint[0]};--t2:${c.tint[1]}"><small>${c.no}</small><b>${colHTML(c.name)}</b><span>${esc(c.ko)} · 단어 ${c.list.length}개</span><em class="st">${c.status === 'open' ? 'Open' : c.status === 'next' ? 'Next' : 'Coming'}</em></a>`).join('');
+  $('#lib-groups').innerHTML = COLLECTIONS.map(c => `<div class="grp" id="lg-${c.id}"><h4><i class="gno">${c.no}</i> ${colHTML(c.name)} <small style="color:${c.color === '#A9BFC9' ? '#6f8794' : c.color}">${c.status === 'open' ? '열림 · 표본 ' + pool().length + '장' : '표본 준비 중'}</small></h4><div class="ws">${c.list.map(w => { const sp = w.upcoming ? [] : specsOf(w.id); return acr(w, sp.length ? img(sp[0].id) : '', {def: true}); }).join('')}</div></div>`).join('');
   $('#road').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); $(a.getAttribute('href')).scrollIntoView({behavior: RM.matches ? 'auto' : 'smooth'}); });
   const toIndex = i => { const w = $('#lib-wrap'), span = w.offsetHeight - innerHeight; scrollTo({top: w.offsetTop + span * (i / N) + 1, behavior: RM.matches ? 'auto' : 'smooth'}); };
   $('#lib-bar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) toIndex(+b.dataset.i); });
@@ -213,7 +216,7 @@ function libLoop() {
 function peek(w) {
   const c = COL(w.col), sp = w.upcoming ? [] : specsOf(w.id), rd = (w.reading || '').split(' · ').pop() || '';
   $('#lib-peek').innerHTML = `<div class="th" style="--t1:${c.tint[0]};--t2:${c.tint[1]}">${sp.length ? `<img alt="" src="${esc(img(sp[0].id))}">` : `<b lang="${w.lang}" style="font-family:${FONT(w.lang)}">${esc(w.original)}</b>`}</div><p><b lang="${w.lang}">${esc(w.original)}</b>${esc([rd, LANG[w.lang][1], c.name + ' ' + c.no].filter(Boolean).join(' · '))}<br>${esc(w.definition_ko)}</p>`;
-  if ($('#lib-name').textContent !== c.name) { $('#lib-no').textContent = c.no; $('#lib-name').textContent = c.name; $('#lib-sub').textContent = `${c.ko} · 단어 ${c.list.length}개 — 전체 ${ALLW.length}개 감각언어, 스크롤하면 서가가 돌아갑니다`; }
+  if ($('#lib-name').dataset.c !== c.id) { $('#lib-name').dataset.c = c.id; $('#lib-no').textContent = c.no; $('#lib-name').innerHTML = colHTML(c.name); $('.lib-title').style.cssText = colorVars(c); $('#lib-sub').textContent = `${c.ko} · 단어 ${c.list.length}개 — 전체 ${ALLW.length}개 감각언어, 스크롤하면 서가가 돌아갑니다`; }
   $$('#lib-bar button').forEach(b => b.classList.toggle('on', b.dataset.c === c.id));
 }
 addEventListener('resize', () => libScroll());
@@ -605,26 +608,11 @@ function sunburst(x, y, R, color) { // 12갈래 둥근 햇살
 }
 function drawWord(w, x, y, maxW) {
   const t = String(w.original), lat = isLat(w);
+  let fs = lat ? 200 : 210;
+  const set = () => { cx.font = `400 ${fs}px ${lat ? '"Inter Tight"' : CF(w.lang)}, sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * (lat ? .045 : .02)}px`; };
+  set(); while (cx.measureText(t).width > maxW && fs > 60) { fs -= 6; set(); }
+  cx.fillText(t, x, y);
   if ('letterSpacing' in cx) cx.letterSpacing = '0px';
-  if (!lat) {
-    let fs = 210;
-    do { cx.font = `600 ${fs}px ${CF(w.lang)}, sans-serif`; fs -= 6; } while (cx.measureText(t).width > maxW && fs > 60);
-    if ('letterSpacing' in cx) cx.letterSpacing = '-4px';
-    cx.fillText(t, x, y); if ('letterSpacing' in cx) cx.letterSpacing = '0px'; return;
-  }
-  const ch = [...t], ini = ch[0], rest = ch.slice(1).join('');
-  let fs = 200, wi, wr;
-  const measure = () => {
-    cx.font = `400 ${Math.round(fs * 1.32)}px "Allura", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; wi = cx.measureText(ini).width;
-    cx.font = `400 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`; wr = cx.measureText(rest).width;
-  };
-  measure(); while (wi + wr + fs * .02 > maxW && fs > 60) { fs -= 6; measure(); }
-  const x0 = x - (wi + wr + fs * .02) / 2, align = cx.textAlign; cx.textAlign = 'left';
-  cx.font = `400 ${Math.round(fs * 1.32)}px "Allura", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px';
-  cx.fillText(ini, x0, y + fs * .06);
-  cx.font = `400 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`;
-  cx.fillText(rest, x0 + wi + fs * .02, y);
-  if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.textAlign = align;
 }
 function drawCard(t) {
   const s = cardState, w = W[s.word], Wd = 1080, Hd = 1920, el = s.media;
