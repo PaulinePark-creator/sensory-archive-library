@@ -6,7 +6,7 @@
 <title>Sensory Archive Library</title>
 <meta name="claude:search" content="Sensory Archive Library is an archive of the words that languages around the world use for fleeting natural light, such as 윤슬, 木漏れ日 and mångata, kept in their original language. The home page shows translucent acrylic word cards layered around a bold Sensory Archive headline; each word opens every photo collected under that name. Let's Capture matches an uploaded photo to a sensory word and turns it into a 9:16 card to save or send by KakaoTalk or DM, and Collection shows nature photos on a curved strip with their names hidden until revealed.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--iv:#ECECEA;--iv2:#E1E1DE;--ink:#151413;--mute:#6E6A63;--bk:#0B0B0C;--bk2:#17171A;--sil:#C9CCD1;--line:rgba(21,20,19,.14);--dline:rgba(255,255,255,.16);--acc:#8FA6BC;--disp:"Inter Tight","Helvetica Neue",Arial,sans-serif;--it:"Inter Tight","Helvetica Neue",Arial,sans-serif;--sans:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;--kr:Pretendard,"Noto Sans KR",sans-serif;--jp:"Noto Sans JP",sans-serif}
@@ -39,10 +39,10 @@ h2 em{color:var(--mute)}
 html:not(.on-claude) .only-claude{display:none!important}
 
 /* 표본 단어 서체: 첫 글자는 필기체, 나머지는 촘촘한 그로테스크 (참고: Tokyo 카드) */
-.sw-word{font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif;font-weight:600;letter-spacing:-.045em}
-.sw-word .ini{font-family:"Great Vibes",cursive;font-weight:400;font-size:1.32em;letter-spacing:0;line-height:0;margin-right:.02em;position:relative;top:.04em}
+.sw-word{font-family:"Inter Tight","Helvetica Neue",Arial,sans-serif;font-weight:400;letter-spacing:-.045em}
+.sw-word .ini{font-family:"Allura",cursive;font-weight:400;font-size:1.32em;letter-spacing:0;line-height:0;margin-right:.02em;position:relative;top:.04em}
 .sw-word.cjk{letter-spacing:-.03em}
-.acr .wd .ini{font-size:1.55em}
+.acr .wd .ini{font-size:1.45em}
 .hcopy h1.sw-word .ini{font-size:1.18em;margin-right:.01em;top:.06em}
 .ctag{display:inline-flex;align-items:center;gap:6px;padding:.45em .8em;border-radius:8px;background:var(--cc);color:var(--ci);letter-spacing:.14em;font-weight:600}
 </style>
@@ -79,7 +79,7 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
 .hero{position:relative;height:100vh;height:100dvh;min-height:620px;overflow:hidden;isolation:isolate}
 .hero .dots,#v-coll .dots{position:absolute;inset:0;z-index:-2;background-image:radial-gradient(rgba(17,17,17,.09) 1px,transparent 1.3px);background-size:22px 22px;pointer-events:none}
 .hcopy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;z-index:3;pointer-events:none;padding:0 16px}
-.hcopy h1{font:600 clamp(64px,12.4vw,190px)/.9 var(--disp);letter-spacing:-.05em;margin:0;color:#111;text-wrap:balance}
+.hcopy h1{font:400 clamp(64px,12.4vw,190px)/.9 var(--disp);letter-spacing:-.05em;margin:0;color:#111;text-wrap:balance}
 .hcopy p{margin:clamp(18px,2.6vh,28px) 0 0;max-width:26em;text-wrap:balance;font-size:clamp(14px,1.15vw,16px);color:#3b3b39}
 .hcopy .go{pointer-events:auto;margin-top:22px}
 .pillgo{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 8px 0 20px;border-radius:16px;background:#1a1a1a;color:#f2f2f0;text-decoration:none;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,.18);transition:transform 160ms var(--ease-out)}
@@ -108,7 +108,7 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
 .acr .in{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;padding:9cqw 8cqw 10cqw}
 .acr .tag{font:500 clamp(8px,6.4cqw,13px)/1 var(--disp);padding:.55em .9em;border-radius:.7em;background:rgba(255,255,255,.55);color:#222;letter-spacing:.01em}
 .acr.dk .tag{background:rgba(255,255,255,.22);color:#fff}
-.acr .wd{align-self:center;font-weight:500;font-size:clamp(12px,17cqw,76px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
+.acr .wd{align-self:center;font-weight:400;font-size:clamp(12px,17cqw,76px);line-height:1.05;letter-spacing:-.02em;overflow-wrap:anywhere}
 
 /* scroll: 제목이 다가오고 단어 카드가 깊이별 속도로 바깥·앞쪽으로 흩어짐 */
 .hero-wrap{position:relative;height:185vh;height:185dvh}
@@ -182,7 +182,7 @@ body[data-tone=light] #nav nav{background:rgba(236,236,234,.7);backdrop-filter:b
 #v-word{background:#F5F4F0;padding:clamp(28px,4vw,40px) clamp(20px,3.2vw,40px) 96px;min-height:100vh}
 #v-word .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:56px;color:#3b3b38;text-decoration:none;font-size:15px}
 #v-word .crumb{margin:28px 0 0;font:500 11px/1 var(--disp);letter-spacing:.2em;text-transform:uppercase;color:#55554f}
-#v-word h1{margin:18px 0 0;font-size:clamp(72px,9vw,132px);line-height:1.08;font-weight:600;letter-spacing:-.03em;color:#22221f}
+#v-word h1{margin:18px 0 0;font-size:clamp(72px,9vw,132px);line-height:1.08;font-weight:400;letter-spacing:-.03em;color:#22221f}
 #v-word .crumb{display:flex;align-items:center;gap:10px}
 #v-word .crumb .ctag{font-size:11px}
 #v-word .gloss{margin:clamp(24px,3vw,36px) 0 0;font-size:clamp(16px,1.4vw,18px);color:#3b3b38}

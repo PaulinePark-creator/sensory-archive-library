@@ -569,7 +569,7 @@ const cv = $('#cv'), cx = cv.getContext('2d');
 async function startCard() {
   const s = cardState, w = W[s.word];
   cardNo = 'N° ' + pad(SP.length + USER.length + 1, 4);
-  await Promise.all([`600 100px ${CF(w.lang)}`, '500 30px "Inter Tight"', '600 100px "Inter Tight"', '700 72px "Inter Tight"', '400 100px "Great Vibes"', '400 40px Pretendard'].map(f => document.fonts.load(f, w.original + (w.reading || '') + w.definition_ko + 'SENSORY 0123').catch(() => 0)));
+  await Promise.all([`600 100px ${CF(w.lang)}`, '500 30px "Inter Tight"', '400 100px "Inter Tight"', '700 72px "Inter Tight"', '400 100px "Allura"', '400 40px Pretendard'].map(f => document.fonts.load(f, w.original + (w.reading || '') + w.definition_ko + 'SENSORY 0123').catch(() => 0)));
   $('#b-no').textContent = cardNo; $('#b-wd').textContent = w.original;
   $('#back').style.setProperty('--bgimg', `url("${s.src || (s.photoBlob ? URL.createObjectURL(s.photoBlob) : '')}")`);
   $('#c-sub').textContent = `${w.original} — 앞면에는 자연의 순간이, 뒷면에는 당신의 마음이 담깁니다.`;
@@ -615,14 +615,14 @@ function drawWord(w, x, y, maxW) {
   const ch = [...t], ini = ch[0], rest = ch.slice(1).join('');
   let fs = 200, wi, wr;
   const measure = () => {
-    cx.font = `400 ${Math.round(fs * 1.32)}px "Great Vibes", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; wi = cx.measureText(ini).width;
-    cx.font = `600 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`; wr = cx.measureText(rest).width;
+    cx.font = `400 ${Math.round(fs * 1.32)}px "Allura", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; wi = cx.measureText(ini).width;
+    cx.font = `400 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`; wr = cx.measureText(rest).width;
   };
   measure(); while (wi + wr + fs * .02 > maxW && fs > 60) { fs -= 6; measure(); }
   const x0 = x - (wi + wr + fs * .02) / 2, align = cx.textAlign; cx.textAlign = 'left';
-  cx.font = `400 ${Math.round(fs * 1.32)}px "Great Vibes", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  cx.font = `400 ${Math.round(fs * 1.32)}px "Allura", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px';
   cx.fillText(ini, x0, y + fs * .06);
-  cx.font = `600 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`;
+  cx.font = `400 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`;
   cx.fillText(rest, x0 + wi + fs * .02, y);
   if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.textAlign = align;
 }
