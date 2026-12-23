@@ -398,7 +398,8 @@ async function analyze() {
   if (sample) ai = await askClaude(f, ctx).catch(() => null);
   RES = {f, raw, ctx, dec, ai, turnover};
   const cands = fuse(dec, ai, ctx);
-  stepUI(3, cands.list.length ? `<div class="small">측정 판별 ${cands.list.filter(c => c.src === 'measured').length} · 측정 후보 ${cands.list.filter(c => c.src === 'hint').length} · AI 추천 ${cands.list.filter(c => c.src === 'ai').length} · 확인 질문 ${cands.ask.length}${sample || !ON_CLAUDE ? '' : ' · Claude 비전 연결 안 됨'}</div>` : '<div class="small">확실한 감각언어를 찾지 못했어요</div>', true);
+  const nearN = cands.list.filter(c => c.src === 'near').length;
+  stepUI(3, nearN && nearN === cands.list.length ? `<div class="small">판별 기준을 넘은 단어는 없어요 · 가까운 단어 ${nearN}개를 보여 드려요</div>` : cands.list.length ? `<div class="small">측정 판별 ${cands.list.filter(c => c.src === 'measured').length} · 측정 후보 ${cands.list.filter(c => c.src === 'hint').length} · AI 추천 ${cands.list.filter(c => c.src === 'ai').length} · 확인 질문 ${cands.ask.length}${sample || !ON_CLAUDE ? '' : ' · Claude 비전 연결 안 됨'}</div>` : '<div class="small">확실한 감각언어를 찾지 못했어요</div>', true);
   $('#drop').classList.remove('busy');
   showResult(cands);
 }
@@ -435,7 +436,19 @@ function fuse(dec, ai, ctx) {
   }
   for (const c in D.rules.implies) { if (c.startsWith('_')) continue; const hit = list.find(x => x.id === c); if (hit) for (const p of D.rules.implies[c]) if (!list.find(x => x.id === p)) list.push({id: p, src: hit.src, score: hit.score * .99, reason: `상위어 (${W[c].original})`, implied: true}); }
   list.sort((x, y) => ({measured: 3, ai: 2, hint: 1}[y.src] - {measured: 3, ai: 2, hint: 1}[x.src]) || !!x.implied - !!y.implied || y.score - x.score);
-  return {list, ask: ask.filter(q => !list.find(x => x.id === q.id))};
+  const ask2 = ask.filter(q => !list.find(x => x.id === q.id));
+  if (!list.length && !ask2.length && RES?.f) nearWords(RES.f).forEach(id => list.push({id, src: 'near', score: .2, reason: '측정값이 판별 기준에는 못 미쳐요. 사진에서 가장 가까운 단어예요'}));
+  return {list, ask: ask2};
+}
+// 판별 기준을 넘는 단어가 없을 때: 보이는 영역과 빛의 값으로 가까운 단어를 최대 3개 제안 (확신 낮음으로 표시)
+function nearWords(f) {
+  const s = [];
+  if (f.water_ratio > .04) { s.push(['ko-001', .3 + f.glint_density / 60 + f.water_highlight_ratio * 3]); s.push(['it-001', .2 + f.water_highlight_ratio * 3]); }
+  if (f.sky_ratio > .08 && f.sky_warm_ratio > .04) s.push(['ko-002', .3 + f.sky_warm_ratio * 2]);
+  if (f.tree_ratio > .12) s.push(['ja-001', .2 + f.tree_near_gap_ratio]);
+  if (f.sky_dark_blue_ratio > .25) { s.push(['pt-001', f.sky_dark_blue_ratio]); s.push(['ca-001', f.sky_dark_blue_ratio * .8]); }
+  if (f.sky_ratio > .2 && f.sky_dark_blue_ratio <= .25) s.push(['fr-001', .1 + f.sky_ratio * .4]);
+  return s.sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id).filter(id => W[id]);
 }
 async function askClaude(f, ctx) {
   const blob = await shrink();
@@ -471,7 +484,7 @@ function showResult(c) {
 }
 function renderAlts() {
   const {c} = pickState;
-  $('#r-alts').innerHTML = c.list.map(x => `<button data-id="${x.id}" style="font-family:${FONT(W[x.id].lang)}">${esc(W[x.id].original)} <span class="badge ${x.src}">${x.src === 'measured' ? '측정' : x.src === 'hint' ? '측정 후보' : 'AI'}</span></button>`).join('') +
+  $('#r-alts').innerHTML = c.list.map(x => `<button data-id="${x.id}" style="font-family:${FONT(W[x.id].lang)}">${esc(W[x.id].original)} <span class="badge ${x.src}">${x.src === 'measured' ? '측정' : x.src === 'hint' ? '측정 후보' : x.src === 'near' ? '가까운 단어' : 'AI'}</span></button>`).join('') +
     c.ask.map(q => `<span class="askq"><span style="font-family:${FONT(W[q.id].lang)}">${esc(W[q.id].original)}</span> — ${esc(W[q.id].question_ko)} <button data-yes="${q.id}">예</button></span>`).join('') +
     `<select id="r-all" aria-label="직접 고르기"><option value="">직접 고르기…</option>${D.words.map(w => `<option value="${w.id}">${esc(w.original)} · ${esc(w.definition_ko)}</option>`).join('')}</select>`;
 }
@@ -481,15 +494,17 @@ function renderPick() {
   if (!chosen) {
     $('#r-w').textContent = '—'; $('#r-w').style.fontFamily = 'var(--disp)';
     $('#r-rd').textContent = '아직 이름을 붙이기 어려운 장면';
-    $('#r-why').textContent = (ai?.scene ? ai.scene + ' ' : '') + (c.ask.length ? '시각을 알려주시면 단어를 정할 수 있어요.' : '확신할 만한 감각언어를 찾지 못했어요. 다시 찍거나 직접 골라 주세요.');
+    $('#r-why').textContent = (ai?.scene ? ai.scene + ' ' : '') + (c.ask.length ? '시각을 알려주시면 단어를 정할 수 있어요.' : '확신할 만한 감각언어를 찾지 못했어요. 아래 "직접 고르기"에서 단어를 고르면 카드를 만들 수 있어요.');
     $('#r-go').disabled = true; $('#r-go').style.opacity = .4;
   } else {
     const w = W[chosen], x = c.list.find(v => v.id === chosen);
     $('#r-w').textContent = w.original; $('#r-w').style.fontFamily = FONT(w.lang);
     $('#r-rd').textContent = `${w.reading || ''}${w.reading ? ' · ' : ''}${LANG[w.lang][1]} — ${w.definition_ko}`;
-    $('#r-why').textContent = [x ? ({measured: '측정 판별: ', hint: '측정 후보: ', ai: 'AI 추천: '}[x.src] + x.reason) : '직접 선택', ai?.scene].filter(Boolean).join(' · ');
+    $('#r-why').textContent = [x ? ({measured: '측정 판별: ', hint: '측정 후보: ', ai: 'AI 추천: ', near: ''}[x.src] + x.reason) : '직접 선택', ai?.scene].filter(Boolean).join(' · ');
     $('#r-go').disabled = false; $('#r-go').style.opacity = 1;
   }
+  const top = c.list.find(v => v.id === chosen);
+  $('#result .found').textContent = !chosen ? '아직 이름을 찾지 못했어요' : top?.src === 'near' ? '가장 가까운 감각언어' : 'You discovered';
   $$('#r-alts button[data-id]').forEach(b => b.classList.toggle('on', b.dataset.id === chosen));
 }
 $('#r-alts').addEventListener('click', e => {
