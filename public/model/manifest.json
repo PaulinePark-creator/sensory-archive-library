@@ -1,0 +1,11 @@
+{
+ "model": "segformer-b0-finetuned-ade-512-512 (nvidia, ONNX opset17, argmax uint8 512x512)",
+ "bytes": 15171712,
+ "sha256": "4f5bff68d258c5704575febd3f4efeb7acba2f61960faa855c85b79bf7c9165f",
+ "parts": [
+  "model/part0.json",
+  "model/part1.json",
+  "model/part2.json",
+  "model/part3.json"
+ ]
+}
