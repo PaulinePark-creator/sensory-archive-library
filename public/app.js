@@ -122,6 +122,7 @@ function buildHome() {
     return `<div class="hc${mh ? ' m-hide' : ''}" data-d="${d}" style="--dx:${((x - 50) / 50).toFixed(2)};--dy:${((y - 50) / 50).toFixed(2)};--z:${[620, 360, 160][d]};--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r};--fx:${fx};--fy:${fy};--dl:${dl}ms">${acr(word, ph, {dark: dk && ph, tab: d === 0 ? undefined : false})}</div>`;
   }).join('');
   $('#wgrid').innerHTML = words.map(w => { const sp = specsOf(w.id); return acr(w, sp.length ? img(sp[0].id) : '', {count: sp.length, def: true}); }).join('');
+  { const c = (window.COLLECTIONS||[]).find(x => x.id === 'light'); if (c) { $('#arch-name').innerHTML = colHTML(c.name); $('#arch-title').style.cssText = colorVars(c); } else $('#arch-name').innerHTML = colHTML('Light'); }
   $('#arch-meta').textContent = `빛에 관한 감각언어 ${words.length}개, ${new Set(words.map(w => w.lang)).size}개 언어, 표본 ${pool().length}장. 단어를 누르면 그 이름으로 채집된 장면이 모두 펼쳐집니다.`;
 }
 let heroScrollRaf = 0;
