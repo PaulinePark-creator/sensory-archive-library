@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       { source: "/library", destination: to("library"), permanent: false },
       { source: "/library/:id", destination: to("w-:id"), permanent: false },
       { source: "/capture", destination: to("capture"), permanent: false },
+      { source: "/about", destination: to("about"), permanent: false },
       { source: "/collection", destination: to("collection"), permanent: false },
       { source: "/s/:id", destination: to("letter-:id"), permanent: false },
       { source: "/:p(post|media|contact)", destination: "/", permanent: false },

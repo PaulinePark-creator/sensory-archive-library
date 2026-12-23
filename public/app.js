@@ -43,7 +43,7 @@ function initStatic() {
 /* ---------- router ---------- */
 let view = 'home';
 addEventListener('hashchange', route);
-const NAV_OF = {home: 'home', library: 'library', word: 'library', capture: 'capture', card: 'capture', collection: 'collection', spec: 'collection'};
+const NAV_OF = {home: 'home', about: 'about', library: 'library', word: 'library', capture: 'capture', card: 'capture', collection: 'collection', spec: 'collection'};
 function show(v, tone) {
   view = v;
   $$('.view').forEach(s => s.classList.remove('on'));
@@ -61,6 +61,7 @@ function route() {
   if (h.startsWith('w-') && W[h.slice(2)]) { show('word', 'light'); $('#v-word').classList.add('on'); renderWord(W[h.slice(2)]); scrollTo(0, 0); }
   else if (h.startsWith('s-')) { const s = findSpec(h.slice(2)); if (!s) return go('collection'); show('spec', 'dark'); $('#v-spec').classList.add('on'); renderSpec(s); scrollTo(0, 0); }
   else if (h === 'library') { show('library', 'light'); $('#v-lib').classList.add('on'); libActive = true; buildLibrary(); scrollTo(0, 0); libScroll(); requestAnimationFrame(libLoop); }
+  else if (h === 'about') { show('about', 'light'); $('#v-about').classList.add('on'); scrollTo(0, 0); }
   else if (h === 'capture') { show('capture', 'light'); $('#v-collect').classList.add('on'); scrollTo(0, 0); }
   else if (h === 'collection') { show('collection', 'light'); $('#v-coll').classList.add('on'); arcActive = true; buildCollection(); requestAnimationFrame(arcLoop); scrollTo(0, 0); }
   else if (h === 'card') { if (!cardState) return go('capture'); show('card', 'light'); $('#v-card').classList.add('on'); startCard(); scrollTo(0, 0); }
