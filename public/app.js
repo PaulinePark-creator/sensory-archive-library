@@ -76,6 +76,14 @@ const specsOf = id => pool().filter(s => s.words.includes(id));
 const isLat = w => !['ja', 'ko'].includes(w.lang);
 
 /* acrylic word card */
+// 표본 단어 표기: 로마자 단어는 첫 글자를 필기체로, 한·중·일 단어는 그로테스크 그대로
+function wordHTML(w) {
+  const t = String(w.original || '');
+  if (!isLat(w)) return `<span class="sw-word cjk" lang="${w.lang}" style="font-family:${FONT(w.lang)}">${esc(t)}</span>`;
+  const ch = [...t];
+  return `<span class="sw-word" lang="${w.lang}"><span class="ini">${esc(ch[0])}</span>${esc(ch.slice(1).join(''))}</span>`;
+}
+const colorVars = c => `--cc:${c.color};--ci:${c.ink}`;
 const COL = id => COLLECTIONS.find(c => c.id === id) || COLLECTIONS[0];
 function acr(w, photo, opt = {}) {
   const c = COL(w.col);
@@ -84,7 +92,7 @@ function acr(w, photo, opt = {}) {
   return `<a class="acr${opt.dark ? ' dk' : ''}${w.upcoming ? ' soon' : ''}" href="#w-${w.id}" style="${bg}" aria-label="${esc(w.original)} — ${esc(w.definition_ko)}"${opt.tab === false ? ' tabindex="-1" aria-hidden="true"' : ''}>
     <span class="ph"></span><span class="gl"></span>
     ${opt.count != null ? `<span class="cnt">${opt.count ? pad(opt.count, 2) : '—'}</span>` : ''}
-    <span class="in"><span class="tag">${LANG[w.lang][1]}</span><b class="wd${isLat(w) ? ' lat' : ''}${w.original.length > 8 ? ' long' : ''}" lang="${w.lang}" style="font-family:${FONT(w.lang)}">${esc(w.original)}</b>
+    <span class="in"><span class="tag">${LANG[w.lang][1]}</span><b class="wd${isLat(w) ? ' lat' : ''}${w.original.length > 8 ? ' long' : ''}">${wordHTML(w)}</b>
     <span class="rd">${esc(rd || LANG[w.lang][0])}${opt.def ? `<span class="df" style="display:block">${esc(w.definition_ko)}</span>` : ''}</span></span></a>`;
 }
 
@@ -146,8 +154,8 @@ function heroTick() {
 function renderWord(w) {
   const sp = specsOf(w.id), rd = (w.reading || '').split(' · ').pop(), c = COL(w.col);
   const roman = rd ? rd.charAt(0).toUpperCase() + rd.slice(1) : LANG[w.lang][0];
-  $('#wd-crumb').textContent = `Word / ${w.id} · ${c.name} ${c.no}`;
-  const hh = $('#wd-h'); hh.textContent = w.original; hh.lang = w.lang; hh.style.fontFamily = FONT(w.lang);
+  $('#wd-crumb').innerHTML = `Word / ${esc(w.id)} <span class="ctag" style="${colorVars(c)}">${esc(c.name)} ${c.no}</span>`;
+  $('#wd-h').innerHTML = wordHTML(w);
   $('#wd-gloss').textContent = `${roman} · ${w.definition_ko}`;
   $('#wd-cnt').textContent = `감각언어와 연결된 채집 표본 후보 · ${sp.length}`;
   $('#wd-shots').innerHTML = sp.length
@@ -561,7 +569,7 @@ const cv = $('#cv'), cx = cv.getContext('2d');
 async function startCard() {
   const s = cardState, w = W[s.word];
   cardNo = 'N° ' + pad(SP.length + USER.length + 1, 4);
-  await Promise.all([`500 100px ${CF(w.lang)}`, '500 30px "Inter Tight"', '400 40px Pretendard'].map(f => document.fonts.load(f, w.original + (w.reading || '') + w.definition_ko + 'SENSORY 0123').catch(() => 0)));
+  await Promise.all([`600 100px ${CF(w.lang)}`, '500 30px "Inter Tight"', '600 100px "Inter Tight"', '700 72px "Inter Tight"', '400 100px "Great Vibes"', '400 40px Pretendard'].map(f => document.fonts.load(f, w.original + (w.reading || '') + w.definition_ko + 'SENSORY 0123').catch(() => 0)));
   $('#b-no').textContent = cardNo; $('#b-wd').textContent = w.original;
   $('#back').style.setProperty('--bgimg', `url("${s.src || (s.photoBlob ? URL.createObjectURL(s.photoBlob) : '')}")`);
   $('#c-sub').textContent = `${w.original} — 앞면에는 자연의 순간이, 뒷면에는 당신의 마음이 담깁니다.`;
@@ -584,6 +592,39 @@ const bx = blurCv.getContext('2d');
 function metaText(text, x, y, align = 'left', alpha = .92) {
   cx.save(); cx.font = '500 26px "Inter Tight", sans-serif'; cx.textAlign = align; cx.fillStyle = `rgba(255,255,255,${alpha})`;
   cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = 10; cx.fillText(text, x, y); cx.restore();
+}
+function sunburst(x, y, R, color) { // 12갈래 둥근 햇살
+  cx.save(); cx.translate(x, y); cx.fillStyle = color;
+  for (let i = 0; i < 12; i++) {
+    cx.save(); cx.rotate(i * Math.PI / 6);
+    const r0 = R * .34, r1 = R, w0 = R * .045, w1 = R * .12;
+    cx.beginPath(); cx.moveTo(-w0, -r0); cx.lineTo(w0, -r0); cx.lineTo(w1, -r1 + w1); cx.arc(0, -r1 + w1, w1, 0, Math.PI, true); cx.closePath(); cx.fill();
+    cx.restore();
+  }
+  cx.restore();
+}
+function drawWord(w, x, y, maxW) {
+  const t = String(w.original), lat = isLat(w);
+  if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  if (!lat) {
+    let fs = 210;
+    do { cx.font = `600 ${fs}px ${CF(w.lang)}, sans-serif`; fs -= 6; } while (cx.measureText(t).width > maxW && fs > 60);
+    if ('letterSpacing' in cx) cx.letterSpacing = '-4px';
+    cx.fillText(t, x, y); if ('letterSpacing' in cx) cx.letterSpacing = '0px'; return;
+  }
+  const ch = [...t], ini = ch[0], rest = ch.slice(1).join('');
+  let fs = 200, wi, wr;
+  const measure = () => {
+    cx.font = `400 ${Math.round(fs * 1.32)}px "Great Vibes", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; wi = cx.measureText(ini).width;
+    cx.font = `600 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`; wr = cx.measureText(rest).width;
+  };
+  measure(); while (wi + wr + fs * .02 > maxW && fs > 60) { fs -= 6; measure(); }
+  const x0 = x - (wi + wr + fs * .02) / 2, align = cx.textAlign; cx.textAlign = 'left';
+  cx.font = `400 ${Math.round(fs * 1.32)}px "Great Vibes", cursive`; if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  cx.fillText(ini, x0, y + fs * .06);
+  cx.font = `600 ${fs}px "Inter Tight", sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-fs * .045}px`;
+  cx.fillText(rest, x0 + wi + fs * .02, y);
+  if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.textAlign = align;
 }
 function drawCard(t) {
   const s = cardState, w = W[s.word], Wd = 1080, Hd = 1920, el = s.media;
@@ -608,16 +649,20 @@ function drawCard(t) {
   cx.fillStyle = g; cx.fillRect(px, py, pw, ph);
   cx.restore();
   rr(px + 1, py + 1, pw - 2, ph - 2, r); cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2.5; cx.stroke();
-  // 언어 태그
-  const tag = `${LANG[w.lang][1]} · ${LANG[w.lang][0]}`;
-  cx.font = '500 28px "Inter Tight", sans-serif'; const tw = cx.measureText(tag).width + 48;
-  rr(Wd / 2 - tw / 2, py + 56, tw, 56, 18); cx.fillStyle = 'rgba(255,255,255,.62)'; cx.fill();
-  cx.fillStyle = '#222'; cx.textAlign = 'center'; cx.fillText(tag, Wd / 2, py + 94);
-  // 원어
-  let fs = w.lang === 'ja' || w.lang === 'ko' ? 210 : 190;
-  do { cx.font = `500 ${fs}px ${CF(w.lang)}, sans-serif`; fs -= 6; } while (cx.measureText(w.original).width > pw - 120 && fs > 60);
-  if ('letterSpacing' in cx) cx.letterSpacing = (w.lang === 'ja' || w.lang === 'ko' ? -2 : -6) + 'px';
-  cx.fillStyle = '#111'; cx.fillText(w.original, Wd / 2, py + 340);
+  const col = COL(w.col);
+  // 사진 위 왼쪽 위: 언어 이름을 컬렉션 색으로 (참고: Tokyo 카드의 "Japan")
+  cx.save(); cx.textAlign = 'left'; cx.font = '700 72px "Inter Tight", sans-serif';
+  if ('letterSpacing' in cx) cx.letterSpacing = '-2px';
+  cx.shadowColor = 'rgba(0,0,0,.25)'; cx.shadowBlur = 18; cx.fillStyle = col.color;
+  cx.fillText(LANG[w.lang][1], 84, 236);
+  cx.font = '500 30px "Inter Tight", sans-serif'; cx.fillStyle = 'rgba(255,255,255,.92)'; if ('letterSpacing' in cx) cx.letterSpacing = '3px';
+  cx.fillText(`${col.name.toUpperCase()} ${col.no}`, 88, 286);
+  cx.restore();
+  // 아크릴 판 위: 컬렉션 표식(빛 = 햇살 문양)
+  sunburst(Wd / 2, py + 96, 46, col.color);
+  // 원어: 첫 글자 필기체 + 그로테스크
+  cx.fillStyle = '#111'; cx.textAlign = 'center';
+  drawWord(w, Wd / 2, py + 330, pw - 140);
   if ('letterSpacing' in cx) cx.letterSpacing = '3px';
   const rd = (w.reading || '').split(' · ').pop();
   cx.font = '500 30px "Inter Tight", sans-serif'; cx.fillStyle = 'rgba(17,17,17,.7)';
@@ -629,7 +674,7 @@ function drawCard(t) {
   const [tm, dt] = fmtCardDate(s.when) || ['', ''];
   cx.font = '500 24px "Inter Tight", sans-serif'; cx.fillStyle = 'rgba(17,17,17,.6)';
   cx.textAlign = 'left'; cx.fillText([tm, dt].filter(Boolean).join('  '), px + 56, py + ph - 52);
-  cx.textAlign = 'right'; cx.fillText(s.place || 'LIGHT 01', px + pw - 56, py + ph - 52);
+  cx.textAlign = 'right'; cx.fillText(s.place || `${COL(w.col).name.toUpperCase()} ${COL(w.col).no}`, px + pw - 56, py + ph - 52);
 }
 function rr(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
 function wrap(text, x, y, maxW, lh) { let line = ''; const out = []; for (const ch of text) { if (cx.measureText(line + ch).width > maxW) { out.push(line); line = ch; } else line += ch; } out.push(line); out.forEach((l, i) => cx.fillText(l.trim(), x, y + i * lh)); }
