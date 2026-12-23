@@ -694,9 +694,9 @@ function shareText(link) {
   const w = W[cardState.word], to = $('#l-to').value.trim();
   return `${to ? to + ', ' : ''}오늘 본 빛에는 이름이 있대. ${w.original} — ${w.definition_ko}${link ? '\n' + link : ''}`;
 }
-function linkBox(link) {
+function linkBox(link, err = '') {
   const note = ON_CLAUDE ? '받는 사람은 claude.ai에 로그인하면 편지를 열 수 있어요.' : '받는 사람은 이 링크로 바로 편지를 열 수 있어요.';
-  return link ? `<div class="link"><input readonly value="${esc(link)}" id="o-link" aria-label="편지 링크"><button class="btn" id="o-copy">복사</button></div><p class="small">${note}</p>` : `<p class="small">${ON_CLAUDE ? '편지 링크는 claude.ai에 로그인한 상태에서만 만들어져요. ' : '편지 링크를 만들지 못했어요. '}지금은 카드 이미지와 문구로 보냅니다.</p>`;
+  return link ? `<div class="link"><input readonly value="${esc(link)}" id="o-link" aria-label="편지 링크"><button class="btn" id="o-copy">복사</button></div><p class="small">${note}</p>` : `<p class="small">${ON_CLAUDE ? '편지 링크는 claude.ai에 로그인한 상태에서만 만들어져요. ' : `편지 링크를 만들지 못했어요${err ? ' (' + esc(err) + ')' : ''}. `}지금은 카드 이미지와 문구로 보냅니다.</p>`;
 }
 
 function wireCopy(link) { const b = $('#o-copy'); if (b) b.onclick = () => navigator.clipboard.writeText(link).then(() => b.textContent = '복사됨', () => $('#o-link').select()); }
@@ -704,12 +704,13 @@ async function sendTo(kind, btn) {
   if (!cardState) return;
   btn.disabled = true;
   let link = '';
-  try { link = await ensureLink(); } catch (e) { link = ''; console.warn(e); }
+  let linkErr = '';
+  try { link = await ensureLink(); } catch (e) { link = ''; linkErr = String(e?.message || e || ''); }
   const text = shareText(link);
   try {
     if (kind === 'copy') {
       let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (_) { }
-      outMsg((ok ? '문구와 링크를 복사했어요. 카카오톡이나 DM 대화창에 붙여 넣으세요.' : '아래 링크를 길게 눌러 복사하세요.') + linkBox(link)); wireCopy(link); return;
+      outMsg((ok ? `문구${link ? '와 링크' : ''}를 복사했어요. 카카오톡이나 DM 대화창에 붙여 넣으세요.` : '아래 링크를 길게 눌러 복사하세요.') + linkBox(link, linkErr)); wireCopy(link); return;
     }
     if (kind === 'ig') { try { await navigator.clipboard.writeText(text); } catch (_) { } }
     const blob = await canvasBlob('image/jpeg', .9), file = new File([blob], `sensory-card-${cardState.word}.jpg`, {type: 'image/jpeg'});
@@ -720,10 +721,10 @@ async function sendTo(kind, btn) {
       else if (navigator.share) { await navigator.share(link ? {...data, url: link} : data); shared = true; }
     } catch (e) { if (e?.name === 'AbortError') return; }
     const app = kind === 'kakao' ? '카카오톡' : '인스타그램';
-    if (shared) { outMsg(`공유 창에서 ${app}을 골라 보냈어요.${kind === 'ig' ? ' 인스타그램은 사진만 전달될 수 있어서 문구와 링크를 복사해 두었어요. DM 창에 붙여 넣으세요.' : ''}` + linkBox(link)); wireCopy(link); return; }
+    if (shared) { outMsg(`공유 창에서 ${app}을 골라 보냈어요.${kind === 'ig' ? ' 인스타그램은 사진만 전달될 수 있어서 문구와 링크를 복사해 두었어요. DM 창에 붙여 넣으세요.' : ''}` + linkBox(link, linkErr)); wireCopy(link); return; }
     let copied = false; try { await navigator.clipboard.writeText(text); copied = true; } catch (_) { }
     await save(file.name, blob, URL.createObjectURL(blob));
-    outMsg(`이 화면에서는 공유 창을 열 수 없어서 카드 이미지를 저장했어요.${copied ? ` 문구${link ? '와 링크' : ''}도 복사했으니 ${app} 대화창에 이미지와 함께 붙여 넣으세요.` : ''}` + linkBox(link)); wireCopy(link);
+    outMsg(`이 화면에서는 공유 창을 열 수 없어서 카드 이미지를 저장했어요.${copied ? ` 문구${link ? '와 링크' : ''}도 복사했으니 ${app} 대화창에 이미지와 함께 붙여 넣으세요.` : ''}` + linkBox(link, linkErr)); wireCopy(link);
   } finally { btn.disabled = false; }
 }
 $$('.sbtn').forEach(b => b.addEventListener('click', () => sendTo(b.dataset.to, b)));
